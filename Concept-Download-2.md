@@ -848,7 +848,6 @@ public class DownloadMockService {
 
     /**
      * 在模拟下载的方法上添加@Download。
-     *
      */
     @Download
     public File file() {
