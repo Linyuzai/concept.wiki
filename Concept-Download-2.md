@@ -109,7 +109,7 @@ implementation 'com.github.linyuzai:concept-download-coroutines:2.0.0'
 ```xml
 <dependency>
   <groupId>com.github.linyuzai</groupId>
-  <artifactId>concept-download-load-coroutines</artifactId>
+  <artifactId>concept-download-coroutines</artifactId>
   <version>2.0.0</version>
 </dependency>
 ```
@@ -887,7 +887,21 @@ public class DownloadMockService {
 
 # 版本
 
+### 2.0.0
+
+|依赖|版本|
+|-|-|
+|core|2.0.0|
+|coroutines|2.0.0|
+|spring-boot-starter|2.0.0|
+
 ### 2.1.0
 
 - 支持 Spring Boot 3 Servlet
 - 新增 Mock 功能
+
+|依赖|版本|
+|-|-|
+|core|2.1.0|
+|coroutines|2.0.0|
+|spring-boot-starter|2.1.0|
