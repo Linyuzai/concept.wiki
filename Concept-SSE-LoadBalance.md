@@ -50,7 +50,7 @@ public class SseServiceApplication {
 ```java
 @RestController
 @RequestMapping("/sse")
-public class WsController {
+public class SseController {
 
     @Autowired
     private SseLoadBalanceConcept concept;
@@ -126,6 +126,10 @@ concept:
 
 可以实现`SseLifecycleListener`来监听生命周期（连接发布/连接关闭）
 
+### 消息编解码适配器
+
+可以继承`SseMessageCodecAdapter`来添加消息编解码器
+
 # 主从订阅
 
 可以配置2种订阅转发方式提高容错
@@ -163,6 +167,10 @@ concept:
 |redisson_shared_topic|redisson发布订阅|
 |redisson_shared_topic_reactive|redisson发布订阅|
 |none|不转发|
+
+需要注意，服务间`SSE`连接基于`@RequestMapping("/concept-sse-subscriber")`
+
+如果对接口存在拦截逻辑，记得添加该路径到白名单
 
 # 幂等转发
 
@@ -274,7 +282,7 @@ public class SseController {
 
 将会作为一个过滤器来支持多种条件，即[组合条件](#组合条件)模式
 
-### PooledMessage(Beta)
+### PooledMessage
 
 为解决同一个数据多次编码成相同的数据
 
@@ -286,15 +294,11 @@ PooledMessage pooled = PooledMessage.wrap(message);
 concept.send(pooled);
 ```
 
-# 消息接收
-
-实现`SseMessageHandler`来处理客户端发送的消息
-
 # 编解码器
 
 默认配置的编解码器都是转`JSON`
 
-可以通过`(Abstract)MessageCodecAdapter`自定义
+可以通过`SseMessageCodecAdapter`或`(Abstract)MessageCodecAdapter`自定义
 
 # 组件说明
 
@@ -326,7 +330,7 @@ concept.send(pooled);
 
 ### 连接工厂
 
-`ConnectionFactory`用于扩展`Connection`（如`WebSocketConnection/NettyConnection`）
+`ConnectionFactory`用于扩展`Connection`（如`WebSocketConnection/NettyConnection/SseConnection`）
 
 可自定义`ConnectionFactory`注入容器生效
 
@@ -418,6 +422,18 @@ concept.send(pooled);
 |`UnknownCloseEvent`|未知的连接关闭|
 |`UnknownErrorEvent`|未知的连接异常|
 |`UnknownMessageEvent`|未知的消息|
+
+# ID生成器
+
+`SSE`连接的`id`默认通过`UUID`生成
+
+可自定义`SseIdGenerator`用于生成`id`
+
+# SseEmitter&SseFlux
+
+`webmvc`中可自定义`SseEmitterFactory`生成`SseEmitter`
+
+`webflux`中可自定义`SseFluxFactory`生成`Flux<ServerSentEvent>`
 
 # 版本
 
