@@ -314,7 +314,7 @@ concept.send(pooled);
 
 ### 连接服务管理器
 
-`ConnectionServerManager`用于获取其他服务实例信息（`ws`双向连接中使用）和自身服务信息
+`ConnectionServerManager`用于获取其他服务实例信息（`sse`双向连接中使用）和自身服务信息
 
 默认使用`DiscoveryClient`和`Registration`来获得信息
 
