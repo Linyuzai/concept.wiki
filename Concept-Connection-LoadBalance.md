@@ -6,6 +6,8 @@
 
 - [Netty](./Concept-Netty-LoadBalance)
 
+- [SSE（Server-Sent Events）](./Concept-SSE-LoadBalance)
+
 ### 1.x.x
 
 - [WebSocket](./Concept-WebSocket-LoadBalance)
