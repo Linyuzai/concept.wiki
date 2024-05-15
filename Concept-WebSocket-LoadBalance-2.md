@@ -496,6 +496,6 @@ concept.send(pooled);
 
 - 支持转发反序列化
 - 内存幂等校验添加固定时间清理功能
-- 支持自定义实例间订阅的endpoint
-- 新增MessageSender可自定义消息发送策略
-- javax的websocket实现标记为过时
+- 支持自定义实例间订阅的 Endpoint
+- 新增 MessageSender 可自定义消息发送策略
+- javax 的 websocket实现标记为过时
