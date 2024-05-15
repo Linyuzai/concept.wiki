@@ -498,4 +498,4 @@ concept.send(pooled);
 - 内存幂等校验添加固定时间清理功能
 - 支持自定义实例间订阅的 Endpoint
 - 新增 MessageSender 可自定义消息发送策略
-- javax 的 websocket实现标记为过时
+- javax 的 websocket 实现标记为过时
