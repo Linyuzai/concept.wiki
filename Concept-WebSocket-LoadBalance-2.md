@@ -82,14 +82,13 @@ public class WsController {
 
 客户端的连接地址为`ws(s)://{服务的地址}/concept-websocket/{自定义路径}`
 
-其中`concept-websocket`为默认的前缀，可在配置中自定义（JAVAX不支持自定义）
+其中`concept-websocket`为默认的前缀，可在配置中自定义
 
 # 配置属性
 
 ```yaml
 concept:
   websocket:
-    type: auto #JAVAX/SERVLET/REACTIVE，AUTO自动适配，默认AUTO
     server: #服务配置
       default-endpoint: #默认端点
         enabled: true #是否启用默认端点，默认true
@@ -137,11 +136,11 @@ concept:
 |Subscriber|订阅其他的服务消息的连接，该类型连接接收到的消息需要被转发|
 |Observable|其他服务监听自身消息的连接，发送消息时需要转发消息到该类型的连接|
 
-# 连接域
+# 连接域（重要）
 
 由于本库支持多种连接（当前包括`WebSocket`和`Netty`和`SSE`）同时配置，所以引入连接域来进行限制。
 
-在自定义组件时需要指定该组件所适配的连接类型（`NettyScoped.NAME/WebSocketScoped.NAME/SseScoped.NAME`）
+在自定义组件（所有组件）时需要指定该组件所适配的连接类型（`NettyScoped.NAME/WebSocketScoped.NAME/SseScoped.NAME`）
 
 可通过重写`boolean support(String scope)`方法或是调用`addScopes(String... scopes)`来配置
 
@@ -309,17 +308,29 @@ public class WsController {
 
 将会作为一个过滤器来支持多种条件，即[组合条件](#组合条件)模式
 
-### PooledMessage(Beta)
+### 可复用消息
 
 为解决同一个数据多次编码成相同的数据
 
-提供`PooledMessage`来缓存编码后的数据
+提供`ReusableMessage`来缓存编码后的数据
 
 ```java
 ObjectMessage message = new ObjectMessage("消息数据");
-PooledMessage pooled = PooledMessage.wrap(message);
-concept.send(pooled);
+ReusableMessage reusaeble = message.toReusableMessage();
+concept.send(reusaeble);
 ```
+
+### 并发发送消息
+
+默认情况下按顺序循环发送
+
+可以注入`CompletableFutureMessageSenderFactory`实现并发发送
+
+或是自定义实现`(Abstract)MessageSenderFactory`
+
+# 请求拦截
+
+实现`WebSocketRequestInterceptor`拦截连接
 
 # 消息接收
 
@@ -499,3 +510,9 @@ concept.send(pooled);
 - 支持自定义实例间订阅的 Endpoint
 - 新增 MessageSender 可自定义消息发送策略
 - javax 的 websocket 实现标记为过时
+
+### 2.7.0
+
+- 新增请求拦截
+- 可复用消息（原PooledMessage）
+- 弃用 'concept.websocket.type' 属性
