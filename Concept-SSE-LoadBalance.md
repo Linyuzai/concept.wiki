@@ -460,3 +460,7 @@ concept.send(reusaeble);
 
 - 新增请求拦截
 - 可复用消息（原PooledMessage）
+
+### 2.7.1
+
+- 兼容 Spring3 Redis
