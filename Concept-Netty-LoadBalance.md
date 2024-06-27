@@ -422,3 +422,7 @@ concept.send(reusaeble);
 ### 2.7.0
 
 - 可复用消息（原PooledMessage）
+
+### 2.7.1
+
+- 兼容 Spring3 Redis
