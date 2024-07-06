@@ -18,7 +18,7 @@
 
 # 最新版本
 
--
+未发布
 
 # 集成
 
@@ -49,11 +49,66 @@ public class PluginApplication {
 }
 ```
 
-2. 配置提取器或使用方法回调（示例如下）
-
-
+2. 配置提取器或使用方法回调（两种方式选择一种即可，示例如下）
 
 ### 提取器
+
+- 类提取器
+
+>泛型可指定
+>
+>Class<? extends CustomPlugin>
+>
+>Class<? extends CustomPlugin>[]
+>
+>List<Class<? extends CustomPlugin>>
+>
+>Set<Class<? extends CustomPlugin>>
+>
+>Map<Object, Class<? extends CustomPlugin>>
+>
+
+```java
+public class SampleClassExtractor extends ClassExtractor<List<Class<? extends CustomPlugin>>> {
+
+    @Override
+    public void onExtract(List<Class<? extends CustomPlugin>> plugins, PluginContext context) {
+        
+    }
+}
+```
+
+- 实例提取器
+
+>泛型可指定
+>
+>CustomPlugin
+>
+>CustomPlugin[]
+>
+>List<? extends CustomPlugin>
+>
+>Set<? extends CustomPlugin>
+>
+>Map<Object, ? extends CustomPlugin>
+>
+
+```java
+@Component
+public class SampleBeanExtractor extends BeanExtractor<List<? extends CustomPlugin>> {
+
+    @Override
+    public void onExtract(List<? extends CustomPlugin> plugins, PluginContext context) {
+        
+    }
+}
+```
+
+- 配置文件提取器
+
+
+
+- 内容提取器
 
 ### 方法回调
 
