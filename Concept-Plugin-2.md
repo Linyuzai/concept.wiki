@@ -1,20 +1,63 @@
 # 概述
 
-目前主要用于动态加载外部`jar`中的`Class`
+提供可插拔的插件能力
 
-当我们遇到一些插件化的需求时可能就会想到通过如动态加载类的方式来实现
+通过监听指定目录中文件的变化触发插件文件加载卸载流程
 
-`java`中自带有`spi`，不过功能有限，是以类加载作为基础概念
+目前已实现基础的内容读取以及加载外部`Class`
 
-而本库是以插件作为基础概念，类加载作为一种插件的具体实现方式
+# 2.x.x 新特性
 
-插件可以是一个`jar`文件，一段`java`代码，一个`Excel`文件...
+注意事项：2.x.x版本与1.x.x版本不兼容
 
-由于`jar`文件相对`java`来说可能更适合作为插件的载体
+1. 集成`Spring`并提供`Spring`相关能力
 
-所以具体实现了`jar`文件作为插件
+2. 支持插件嵌套（jar中嵌套作为依赖的jar）和插件打包（多个jar作为通用依赖打包成zip，打包后被视为一个插件）
 
-# 示例说明
+3. 提供可视化操作页面
+
+# 最新版本
+
+-
+
+# 集成
+
+```gradle
+implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:${version}'
+```
+
+```xml
+<dependency>
+  <groupId>com.github.linyuzai</groupId>
+  <artifactId>concept-plugin-spring-boot-starter</artifactId>
+  <version>${version}</version>
+</dependency>
+```
+
+# 使用
+
+1. 在启动类上添加注解`@EnablePluginConcept`启用功能
+
+```java
+@EnablePluginConcept
+@SpringBootApplication
+public class PluginApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(PluginApplication, args);
+    }
+}
+```
+
+2. 配置提取器或使用方法回调（示例如下）
+
+
+
+### 提取器
+
+### 方法回调
+
+
 
 假设有一个`jar`包，我们想要提取其中`CustomPlugin.class`这个类或者子类
 
@@ -68,20 +111,6 @@ public class ConceptPluginSample {
 ```
 
 ### [支持的提取器类型在这里](#插件提取器)
-
-# 集成
-
-```gradle
-implementation 'com.github.linyuzai:concept-plugin-jar:1.0.1'
-```
-
-```xml
-<dependency>
-  <groupId>com.github.linyuzai</groupId>
-  <artifactId>concept-plugin-jar</artifactId>
-  <version>1.0.1</version>
-</dependency>
-```
 
 # 插件动态匹配
 
