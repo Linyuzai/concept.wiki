@@ -51,7 +51,7 @@ public class PluginApplication {
 
 2. 配置提取器或使用方法回调（两种方式选择一种即可，示例如下）
 
-### 提取器
+### 提取器（方式一）
 
 - 类提取器
 
@@ -86,11 +86,11 @@ public class SampleClassExtractor extends ClassExtractor<List<Class<? extends Cu
 >
 >CustomPlugin[]
 >
->List<? extends CustomPlugin>
+>List<(? extends )CustomPlugin>
 >
->Set<? extends CustomPlugin>
+>Set<(? extends )CustomPlugin>
 >
->Map<Object, ? extends CustomPlugin>
+>Map<Object, (? extends )CustomPlugin>
 >
 
 ```java
@@ -106,11 +106,57 @@ public class SampleBeanExtractor extends BeanExtractor<List<? extends CustomPlug
 
 - 配置文件提取器
 
+>泛型可指定
+>
+>Properties
+>
+>Properties[]
+>
+>List<(? extends )Properties>
+>
+>Set<(? extends )Properties>
+>
+>Map<Object, (? extends )Properties>
+>
 
+```java
+@Component
+public class SamplePropertiesExtractor extends PropertiesExtractor<List<Properties>> {
+
+    @Override
+    public void onExtract(List<Properties> plugins, PluginContext context) {
+        
+    }
+}
+```
 
 - 内容提取器
 
-### 方法回调
+>泛型可指定
+>
+>String，InputStream，byte[]，ByteBuffer
+>
+>String[]，InputStream[]，byte[][]，ByteBuffer[]
+>
+>List<(? extends )Properties>，List<(? extends )InputStream>，List<byte[]>，List<(? extends )ByteBuffer>
+>
+>Set<(? extends )Properties>，Set<(? extends )InputStream>，Set<byte[]>，Set<ByteBuffer>
+>
+>Map<Object, (? extends )Properties>，Map<Object, (? extends )InputStream>，Map<Object, byte[]>，Map<Object, (? extends )ByteBuffer>
+>
+
+```java
+@Component
+public class SampleContentExtractor extends ContentExtractor<List<String>> {
+
+    @Override
+    public void onExtract(List<String> plugins, PluginContext context) {
+        
+    }
+}
+```
+
+### 方法回调（方式二）
 
 
 
