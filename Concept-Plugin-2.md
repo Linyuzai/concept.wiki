@@ -460,6 +460,10 @@ ZipEntry entry = ...;
 entry.setMethod(ZipEntry.STORED);
 ```
 
+# 插件生命周期
+
+
+
 # 插件事件
 
 在插件加载的过程中会发布一系列的事件`PluginEvent`
