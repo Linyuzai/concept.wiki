@@ -289,13 +289,13 @@ public class PluginConfig {
 
 提取时可添加注解进行过滤
 
-|注解|说明|
-|-|-|
-|`@PluginEntry`|路径名称匹配|
-|`@PluginText`|String的编码|
-|`@PluginClassName`|类名匹配|
-|`@PluginClass`|类匹配|
-|`@PluginClassAnnotation`|类上注解匹配|
+|注解|标记位置|说明|
+|-|-|-|
+|`@PluginEntry`|方法或参数|路径名称匹配|
+|`@PluginText`|参数|String的编码|
+|`@PluginClassName`|参数|类名匹配|
+|`@PluginClass`|参数|类匹配|
+|`@PluginClassAnnotation`|参数|类上注解匹配|
 
 ```java
 @Component
@@ -316,13 +316,13 @@ public class SampleDynamicExtractor {
 }
 ```
 
-其中`@PluginEntry`除了可以标记在参数上，也可以标记在方法上过滤方法中的所有参数
+`@PluginEntry`标记在方法上将过滤方法中的所有参数
 
 # 插件配置
 
 可在插件包的根目录添加`plugin.properties`作为插件的配置文件
 
-java项目在resources目录下添加即可
+`java`项目在`resources`目录下添加即可
 
 ```properties
 concept.plugin.name= #名称
@@ -376,49 +376,31 @@ public static class CustomData {
 }
 ```
 
-# 插件自动加载
+# Spring依赖注入
 
-支持通过监听本地文件目录变化来自动加载插件
-
-默认使用`WatchService`来监听文件目录，提供了`JarNotifier`来自动触发加载卸载
+插件包中的类可使用Spring相关依赖，当直接提取实例对象时会自动注入
 
 ```java
-@Slf4j
-public class ConceptPluginSample {
+public class SpringPlugin implements CustomPlugin, ApplicationContextAware {
 
-    //自动加载器
-    private final PluginAutoLoader loader = new WatchServicePluginAutoLoader.Builder()
-            .locations(new PluginLocation.Builder()
-                    //监听目录
-                    .path("/Users/concept/plugin")
-                    //所有jar
-                    .filter(it -> it.endsWith(".jar"))
-                    .build())
-            //指定线程池
-            .executor(Executors.newSingleThreadExecutor())
-            //增删改时触发自动加载，自动重新加载，自动卸载
-            .onNotify(new JarNotifier(concept))
-            //异常回调
-            .onError(e -> log.error("Plugin auto load error", e))
-            .build();
+    @Value("${spring.application.name}")
+    private String applicationName;
 
-    /**
-     * 开始监听
-     */
-    @PostConstruct
-    private void start() {
-        loader.start();
-    }
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
-    /**
-     * 结束监听
-     */
-    @PreDestroy
-    private void stop() {
-        loader.stop();
+    private ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
     }
 }
 ```
+
+# 插件依赖
+
+
 
 # 插件
 
