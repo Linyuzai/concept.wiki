@@ -168,6 +168,8 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 
 > 定义需要提取的插件内容作为参数
 >
+> 需要能被 Spring 扫描到
+>
 > 任意一个参数不会 null 都会触发回调
 >
 > 可选 Plugin、PluginContext
@@ -212,28 +214,87 @@ concept:
         display: #底部
 ```
 
-### 注解支持
+# 过滤器
 
-动态匹配还提供了更精准化的注解配置
+### 全局过滤（解析时过滤）
+
+- 路径名称过滤（Ant匹配）
+
+```java
+@Configuration
+public class PluginConfig {
+
+    @Bean
+    public PluginFilter pluginFilter() {
+        return new EntryFilter("**/**.properties");
+    }
+}
+```
+
+- 类名过滤（Ant匹配）
+
+```java
+@Configuration
+public class PluginConfig {
+
+    @Bean
+    public PluginFilter pluginFilter() {
+        return new ClassNameFilter("com.example.**");
+    }
+}
+```
+
+- 类过滤
+
+```java
+@Configuration
+public class PluginConfig {
+
+    @Bean
+    public PluginFilter pluginFilter() {
+        return ClassFilter.create(CustomPlugin.class);
+    }
+}
+```
+
+- 类注解过滤
+
+```java
+@Configuration
+public class PluginConfig {
+
+    @Bean
+    public PluginFilter pluginFilter() {
+        return ClassFilter.annotation(CustomPluginAnnotation.class);
+    }
+}
+```
+
+- Modifier过滤
+
+```java
+@Configuration
+public class PluginConfig {
+
+    @Bean
+    public PluginFilter pluginFilter() {
+        return ClassFilter.modifier(Modifier::isFinal);
+    }
+}
+```
+
+可以通过`PluginFilter#negate()`进行取反
+
+### 注解过滤（提取时过滤）
+
+提取时可添加注解进一步过滤
 
 |注解|说明|
 |-|-|
-|`@PluginPath`|路径匹配|
-|`@PluginName`|名称匹配|
-|`@PluginProperties`|`properties`文件匹配|
-|`@PluginPackage`|包名匹配|
+|`@PluginEntry`|路径名称匹配|
 |`@PluginClassName`|类名匹配|
 |`@PluginClass`|类匹配|
-|`@PluginAnnotation`|类上注解匹配|
-
-其中`@PluginProperties`可以单独指定`key`
-
-- `@PluginProperties("concept-plugin.a")`可以直接得到对应的`String`值（只能是`String`没有做类型转换）
-- `@PluginProperties("concept-plugin.map.**")`可以获得`concept-plugin.map`为前缀的`Map<String, String>`
-
-当存在多个能匹配上的对象（类，配置文件等等）时，可以通过上述注解保证唯一或是使用集合类
-
-由于匹配字符串使用的都是`Spring`中的`AntPathMatcher`，所有注解都支持通配符，如`@PluginPackage("com.github.linyuzai.concept.**.plugin")`
+|`@PluginClassAnnotation`|类上注解匹配|
 
 # 插件自动加载
 
@@ -278,20 +339,6 @@ public class ConceptPluginSample {
     }
 }
 ```
-
-# 插件加载流程
-
-- 通过插件工厂`PluginFactory`生成一个插件`Plugin`（`JarPlugin`支持解析文件路径，文件对象和`URL`对象）
-- 准备插件`Plugin#prepare()`（通过`JarURLConnection`建立和`jar`的连接）
-- 通过插件上下文工厂`PluginContextFactory`生成一个插件上下文`PluginContext`（上下文用于缓存解析过程中的中间数据）
-- 初始化上下文`PluginContext#initialize()`
-- 调用插件解析链解析插件`PluginResolver#resolve()`（解析`jar`内容）
-  - 通过插件匹配器进行匹配`PluginMatcher#match()`（匹配内容，如匹配`Class`或`properties`）
-  - 通过插件转换器进行转换`PluginConvertor#convert()`（转换内容，如配置文件转成`json`格式的字符串）
-  - 通过插件格式器格式化`PluginFormatter#format()`（格式化，如使用`List`接收时格式化成对应类型）
-- 提取插件（回调对应的`PluginExtractor#extract()`或是动态匹配的方法）
-- 销毁上下文`PluginContext#destroy`
-- 释放插件资源`Plugn#release()`（断开和`jar`的连接）
 
 # 插件
 
