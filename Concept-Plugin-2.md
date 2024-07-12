@@ -138,11 +138,11 @@ public class SamplePropertiesExtractor extends PropertiesExtractor<List<Properti
 >
 >String[]，InputStream[]，byte[][]，ByteBuffer[]
 >
->List<(? extends )Properties>，List<(? extends )InputStream>，List<byte[]>，List<(? extends )ByteBuffer>
+>List<(? extends )String>，List<(? extends )InputStream>，List<byte[]>，List<(? extends )ByteBuffer>
 >
->Set<(? extends )Properties>，Set<(? extends )InputStream>，Set<byte[]>，Set<ByteBuffer>
+>Set<(? extends )String>，Set<(? extends )InputStream>，Set<byte[]>，Set<(? extends )ByteBuffer>
 >
->Map<Object, (? extends )Properties>，Map<Object, (? extends )InputStream>，Map<Object, byte[]>，Map<Object, (? extends )ByteBuffer>
+>Map<Object, (? extends )String>，Map<Object, (? extends )InputStream>，Map<Object, byte[]>，Map<Object, (? extends )ByteBuffer>
 >
 
 ```java
@@ -158,7 +158,24 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 
 ### 方法回调（方式二）
 
+> 定义需要提取的插件内容作为参数
+>
+> 任意一个参数不会 null 都会触发回调
+>
+> 可选 Plugin、PluginContext
 
+```java
+@Component
+public class SampleDynamicExtractor {
+
+    @OnPluginExtract
+    public void sampleExtract(List<Class<? extends CustomPlugin>> classes,
+                              Set<? extends CustomPlugin> beans,
+                              Properties properties,
+                              Plugin plugin, PluginContext context) {
+    }
+}
+```
 
 假设有一个`jar`包，我们想要提取其中`CustomPlugin.class`这个类或者子类
 
