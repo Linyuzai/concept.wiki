@@ -36,7 +36,7 @@ implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:${version
 
 # 使用
 
-1. 在启动类上添加注解`@EnablePluginConcept`启用功能
+### 1. 在启动类上添加注解`@EnablePluginConcept`启用功能
 
 ```java
 @EnablePluginConcept
@@ -49,9 +49,9 @@ public class PluginApplication {
 }
 ```
 
-2. 配置提取器或使用方法回调（两种方式选择一种即可，示例如下）
+### 2. 配置提取器或使用方法回调（两种方式选择一种即可，示例如下）
 
-### 提取器（方式一）
+#### 提取器（方式一）
 
 - 类提取器
 
@@ -164,7 +164,7 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 }
 ```
 
-### 方法回调（方式二）
+#### 方法回调（方式二）
 
 > 定义需要提取的插件内容作为参数
 >
@@ -186,6 +186,10 @@ public class SampleDynamicExtractor {
     }
 }
 ```
+
+### 3. 加载插件
+
+加载`jar`或`zip`，支持`jar in jar`或多个`jar`打包成`zip`（视为一个插件）
 
 # 配置属性
 
@@ -400,153 +404,61 @@ public class SpringPlugin implements CustomPlugin, ApplicationContextAware {
 
 # 插件依赖
 
+### 内部嵌套依赖
 
+可以把插件依赖的jar打包进插件中
 
-# 插件
+### 依赖其他插件
 
-作为插件的统一抽象`Plugin`
+在被依赖的插件配置文件中定义名称`concept.plugin.name=common`
 
-针对`jar`实现了`JarPlugin`
+在被依赖的插件配置文件中设置不解析`concept.plugin.handler.enabled=false`（可选，只做为依赖，不解析插件）
 
-### 插件工厂
+在插件配置文件中设置依赖的插件`concept.plugin.dependency.names=common`，用逗号分隔
 
-插件工厂`PluginFactory`用于将各种对象适配成插件对象
+需要注意插件的加载顺序，插件加载会校验依赖的插件是否存在
 
-可以通过`JarPluginConcept.Builder#addFactory`添加自定义插件工厂
+# Jar插件加载模式
 
-|工厂|说明|
-|-|-|
-|`JarPathPluginFactory`|支持文件路径|
-|`JarFilePluginFactory`|支持`File`对象|
-|`JarURLPluginFactory`|支持`jar`协议的`URL`（jar:file:/xxx!/）|
+可配置默认模式
 
-# 插件上下文
+```yaml
+concept:
+  plugin:
+    jar:
+      mode: #加载模式
+```
 
-插件上下文`PluginContext`用于缓存插件加载期间的中间数据
+也可在插件`plugin.properties`中单独配置
 
-### 插件上下文工厂
+```properties
+concept.plugin.jar.mode= #加载模式
+```
 
-插件上下文工厂`PluginContextFactory`用来创建插件上下文
-
-可以通过`JarPluginConcept.Builder#contextFactory`添加自定义上下文工厂
-
-# 插件提取器
-
-插件提取器`PluginExtractor`用于回调提取到的插件
-
-通过`JarPluginConcept.Builder#addExtractor`添加
-
-|提取器|说明|数据结构|
+|模式|兼容性|内存占用|
 |-|-|-|
-|`ClassExtractor`|支持提取`Class`|`Map<String, Class<CustomPlugin>>`<br>`List<Class<CustomPlugin>>`<br>`Set<Class<CustomPlugin>>`<br>`Collection<Class<CustomPlugin>>`<br>`Class<CustomPlugin>[]`<br>`Class<CustomPlugin>`|
-|`InstanceExtractor`|支持提取实例，支持能够使用无参构造器实例化的类|`Map<String, CustomPlugin>`<br>`List<CustomPlugin>`<br>`Set<CustomPlugin>`<br>`Collection<CustomPlugin>`<br>`CustomPlugin`<br>`CustomPlugin[]`|
-|`PropertiesExtractor`|支持提取后缀为`.properties`的文件|`Map<String, Properties>`<br>`List<Properties>`<br>`Set<Properties>`<br>`Collection<Properties>`<br>`Properties[]`<br>`Properties`<br>`Map<String, Map<String, String>>`<br>`List<Map<String, String>>`<br>`Set<Map<String, String>>`<br>`Collection<Map<String, String>>`<br>`Map<String, String>[]`<br>`Map<String, String>`|
-|`ContentExtractor`|支持提取任意的文件内容（`jar`中会排除`.class`和`.properties`）|`Map<String, byte[]>`<br>`List<byte[]>`<br>`Set<byte[]>`<br>`Collection<byte[]>`<br>`byte[][]`<br>`byte[]`<br>`Map<String, InputStream>`<br>`List<InputStream>`<br>`Set<InputStream>`<br>`Collection<InputStream>`<br>`InputStream[]`<br>`InputStream`<br>`Map<String, String>`<br>`List<String>`<br>`Set<String>`<br>`Collection<String>`<br>`String[]`<br>`String`<br>|
-|`PluginObjectExtractor`|可以获得类加载器，`URL`等数据|`Plugin`<br>`JarPlugin`|
-|`PluginContextExtractor`|插件加载时的中间数据等|`PluginContext`|
-|`DynamicExtractor`<br>`JarDynamicExtractor`|动态插件加载||
+|STREAM|（相对）高|（相对）高|
+|FILE|（相对）低|（相对）低|
 
-当使用`Map`时，对应的`key`将返回文件的路径和名称，如`com/github/linyuzai/concept/sample/plugin/CustomPluginImpl.class`
+`STREAM`支持所有`jar`和`zip`，但是会将所有数据读入内存并使用软引用缓存
 
-支持泛型写法
+`FILE`在解析嵌套`jar`和`zip`时只支持`Store`方式的`Entry`，通过随机文件访问读取数据（如 Spring Boot Jar）
 
-- `List<Class<? extends CustomPlugin>>`
-- `Set<? extends CustomPlugin>`
-- ...
+压缩时设置`Store`方式
 
-# 插件过滤器
-
-插件过滤器`PluginFilter`用于过滤插件，减少解析的内容
-
-通过`JarPluginConcept.Builder#addFilter`添加
-
-|过滤器|说明|
-|-|-|
-|`ClassFilter`|通过类过滤|
-|`ClassNameFilter`|通过全限定类名过滤|
-|`PackageFilter`|通过包名过滤|
-|`AnnotationFilter`|通过类上标注的注解过滤|
-|`ModifierFilter`|通过访问修饰符过滤|
-|`PathFilter`|通过路径过滤|
-|`NameFilter`|通过名称过滤|
-
-其中`ModifierFilter`用法
-
-```java
-//是接口或是抽象类
-new ModifierFilter(Modifier::isInterface, Modifier::isAbstract);
+```gradle
+jar {
+    entryCompression = ZipEntryCompression.STORED
+}
 ```
 
-可以通过`PluginFilter#negate()`进行取反
-
 ```java
-//不是接口并且不是抽象类
-new ModifierFilter(Modifier::isInterface, Modifier::isAbstract).negate();
+ZipOutputStream zos = ...;
+zos.setMethod(ZipEntry.STORED);
+//或
+ZipEntry entry = ...;
+entry.setMethod(ZipEntry.STORED);
 ```
-
-# 插件解析器
-
-插件解析器`PluginResolver`用于解析插件内容
-
-通过`JarPluginConcept.Builder#addResolver`添加
-
-|解析器|说明|
-|-|-|
-|`JarEntryResolver`|用于获得`JarEntry`集合|
-|`JarPathNameResolver`|用于获得路径名称集合|
-|`JarClassNameResolver`|将路径名称解析为全限定类名|
-|`JarClassResolver`|根据全限定类名加载类|
-|`JarInstanceResolver`|通过类实例化成对象|
-|`PropertiesNameResolver `|获得`.properties`后缀的路径名称|
-|`JarPropertiesResolver `|将`.properties`后缀的路径名称加载到`Properties`|
-|`JarByteArrayResolver`|读取路径名称对应的内容加载到内存|
-
-### 动态解析
-
-根据添加的插件提取器动态添加插件处理器
-
-比如，当我们只添加了类提取器，那么`properties`相关的解析器就不会被添加，对应的解析逻辑也不会执行
-
-可以近似的理解为`Gradle`或`Maven`的依赖传递
-
-# 插件匹配器
-
-插件匹配器`PluginMatcher`用于在插件解析出来的内容中根据插件提取器中定义的类型来匹配对应的内容
-
-|匹配器|说明|
-|-|-|
-|`ClassMatcher`|用于匹配类|
-|`InstanceMatcher`|用于匹配实例|
-|`PropertiesMatcher`|用于匹配`.properties`文件对象，如果`Properties`或`Map<String, String>`|
-|`ContentMatcher`|用于匹配文件内容对象，如`byte[]`或`InputStream`或`String`|
-|`PluginObjectMatcher`|用于匹配插件对象|
-|`PluginContextMatcher `|用于匹配上下文|
-
-# 插件转换器
-
-插件转换器`PluginConvertor`用于将插件匹配器匹配到的内容根据插件提取器中定义的类型来进行转换
-
-如将我们获取的`Properties`对象转换为`Map<String, String>`
-
-|转换器|说明|
-|-|-|
-|`ByteArrayToInputStreamMapConvertor`|用于将`Map<?, byte[]>`转换为`Map<Object, InputStream>`|
-|`ByteArrayToStringMapConvertor`|用于将`Map<?, byte[]>`转换为`Map<Object, String>`|
-|`PropertiesToMapMapConvertor`|用于将`Map<?, Properties>`转换为`Map<Object, Map<String, String>>`|
-
-# 插件格式器
-
-插件格式器`PluginFormatter`用于将插件转换器转换后的内容根据插件提取器中定义的类型来格式化
-
-如将我们解析之后的`Map<String, Class<?>>`格式化为`List<Class<?>>`
-
-|格式器|说明|
-|-|-|
-|`MapToMapFormatter`|用于将`Map<?, ?>`转换为`Map<Object, Object>`|
-|`MapToListFormatter`|用于将`Map<?, ?>`转换为`List<Object>`|
-|`MapToSetFormatter`|用于将`Map<?, ?>`转换为`Set<Object>`|
-|`MapToArrayFormatter`|用于将`Map<?, ?>`转换为`E[]`，对应类型的数组|
-|`MapToObjectFormatter`|用于将`Map<?, ?>`转换为`Object`，获取唯一一个元素|
 
 # 插件事件
 
@@ -571,59 +483,8 @@ new ModifierFilter(Modifier::isInterface, Modifier::isAbstract).negate();
 |`PluginAutoReloadEvent`|插件自动重新加载事件（监听文件修改）|
 |`PluginAutoUnloadEvent`|插件自动卸载事件（监听文件删除）|
 
-### 事件发布者
-
-事件发布者`PluginEventPublisher`用于发布事件
-
-可以通过`JarPluginConcept.Builder#eventPublisher`自定义
-
-# 插件加载日志
-
-基于事件实现的简单的日志输出类`PluginLoadLogger`
-
-```java
-@Slf4j
-public class ConceptPluginSample {
-
-    private final JarPluginConcept concept = new JarPluginConcept.Builder()
-            .extractTo(this)
-            //插件加载日志
-            .addEventListener(new PluginLoadLogger(log::info))
-            .build();
-
-    //省略其他代码。。。
-}
-```
-
-# 插件类加载器
-
-`jar`中的类通过`JarPluginClassLoader`加载
-
-当`findClass`方法无法加载到对应的类时，会遍历其他的插件类加载器尝试加载
-
-### 插件类加载器工厂
-
-插件类加载器工厂`PluginClassLoaderFactory`用于提供插件类加载器
-
-可以通过`JarPluginConcept.Builder#pluginClassLoaderFactory`自定义
-
-# 插件需要依赖其他`jar`时的注意事项
-
-当我们的`A.jar`需要依赖`B.jar`时，将两个`jar`都进行一次加载即可
-
-但是需要注意，要在`A.jar`中的插件触发`B.jar`中类的类加载之前加载`B.jar`
-
-简单来说就是先加载`B.jar`再加载`A.jar`
-
-或是等所有的`jar`都加载完成后，再调用插件中的方法
-
-如果已经发生无法加载`B.jar`中的类的情况，可以重新加载一遍`A.jar`并替换之前实例化的插件即可重新触发类加载
-
 # 版本
 
 ### 列表
 
-##### 1.0.1
-
-- `AbstractPluginConcept`添加`extractTo`方法
-- 修复`Windows`环境下`JarPathNameResolver`出现的`PatternSyntaxException`的问题
+##### 2.0.0
