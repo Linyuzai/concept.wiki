@@ -170,9 +170,9 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 >
 > 需要能被 Spring 扫描到
 >
-> 任意一个参数不会 null 都会触发回调
+> 任意一个参数不为 null 都会触发回调
 >
-> 可选 Plugin、PluginContext
+> 可选参数 Plugin、PluginContext
 
 ```java
 @Component
