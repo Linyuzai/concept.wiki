@@ -287,14 +287,94 @@ public class PluginConfig {
 
 ### 注解过滤（提取时过滤）
 
-提取时可添加注解进一步过滤
+提取时可添加注解进行过滤
 
 |注解|说明|
 |-|-|
 |`@PluginEntry`|路径名称匹配|
+|`@PluginText`|String的编码|
 |`@PluginClassName`|类名匹配|
 |`@PluginClass`|类匹配|
 |`@PluginClassAnnotation`|类上注解匹配|
+
+```java
+@Component
+public class CustomExtractor extends ClassExtractor<Class<?>> {
+
+    @Override
+    public void onExtract(@PluginClassName("com.example.**") Class<?> plugin, PluginContext context) {
+        
+    }
+}
+
+@Component
+public class SampleDynamicExtractor {
+
+    @OnPluginExtract
+    public void sampleExtract(@PluginClassName("com.example.**") Class<?> plugin) {
+    }
+}
+```
+
+其中`@PluginEntry`除了可以标记在参数上，也可以标记在方法上过滤方法中的所有参数
+
+# 插件配置
+
+可在插件包的根目录添加`plugin.properties`作为插件的配置文件
+
+java项目在resources目录下添加即可
+
+```properties
+concept.plugin.name= #名称
+concept.plugin.handler.enabled= #是否解析提取插件
+concept.plugin.dependency.names= #依赖的插件
+concept.plugin.jar.mode= #加载模式
+#也可添加自定义配置
+custom.app=${spring.application.name} #支持Spring占位符
+custom.value=custom
+```
+
+### 读取配置
+
+可以直接绑定对象或通过名称读取
+
+```java
+@Component
+public class CustomExtractor extends ClassExtractor<Class<?>> {
+
+    @Override
+    public void onExtract(@PluginClassName("com.example.**") Class<?> plugin, PluginContext context) {
+        PluginMetadata metadata = context.getPlugin().getMetadata();
+
+        CustomData data = metadata.bind("custom", CustomData.class);
+        
+        String app = metadata.get("custom.app");
+        String value = metadata.get("custom.value");
+    }
+}
+
+@Component
+public class SampleDynamicExtractor {
+
+    @OnPluginExtract
+    public void sampleExtract(Class<?> plugin, Plugin plugin) {
+        PluginMetadata metadata = plugin.getMetadata();
+
+        CustomData data = metadata.bind("custom", CustomData.class);
+
+        String app = metadata.get("custom.app");
+        String value = metadata.get("custom.value");
+    }
+}
+
+@Data
+public static class CustomData {
+
+    private String app;
+
+    private String value;
+}
+```
 
 # 插件自动加载
 
