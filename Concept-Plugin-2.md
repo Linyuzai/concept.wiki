@@ -61,6 +61,8 @@ public class PluginApplication {
 >
 >Class<? extends CustomPlugin>[]
 >
+>Collection<Class<? extends CustomPlugin>>
+>
 >List<Class<? extends CustomPlugin>>
 >
 >Set<Class<? extends CustomPlugin>>
@@ -85,6 +87,8 @@ public class SampleClassExtractor extends ClassExtractor<List<Class<? extends Cu
 >CustomPlugin
 >
 >CustomPlugin[]
+>
+>Collection<(? extends )CustomPlugin>
 >
 >List<(? extends )CustomPlugin>
 >
@@ -112,6 +116,8 @@ public class SampleBeanExtractor extends BeanExtractor<List<? extends CustomPlug
 >
 >Properties[]
 >
+>Collection<(? extends )Properties>
+>
 >List<(? extends )Properties>
 >
 >Set<(? extends )Properties>
@@ -137,6 +143,8 @@ public class SamplePropertiesExtractor extends PropertiesExtractor<List<Properti
 >String，InputStream，byte[]，ByteBuffer
 >
 >String[]，InputStream[]，byte[][]，ByteBuffer[]
+>
+>Collection<(? extends )String>，Collection<(? extends )InputStream>，Collection<byte[]>，Collection<(? extends )ByteBuffer>
 >
 >List<(? extends )String>，List<(? extends )InputStream>，List<byte[]>，List<(? extends )ByteBuffer>
 >
@@ -177,95 +185,32 @@ public class SampleDynamicExtractor {
 }
 ```
 
-假设有一个`jar`包，我们想要提取其中`CustomPlugin.class`这个类或者子类
+# 配置属性
 
-首先创建一个`JarPluginConcept`并添加一个类提取器`ClassExtractor`，指定提取`CustomPlugin.class`或是其子类
-
-```java
-public class ConceptPluginSample {
-
-    /**
-     * 插件提取配置
-     */
-    private final JarPluginConcept concept = new JarPluginConcept.Builder()
-            //添加类提取器
-            .addExtractor(new ClassExtractor<Class<? extends CustomPlugin>>() {
-
-                @Override
-                public void onExtract(Class<? extends CustomPlugin> plugin) {
-                    //回调
-                }
-            })
-            .build();
-}
+```yaml
+concept:
+  plugin:
+    metadata:
+      standard-type: #标准配置类型
+    autoload:
+      enabled: #自动加载
+      location:
+        base-path: #自动加载目录
+    jar:
+      mode: #加载模式
+    management:
+      authorization:
+        password: #管理页面解锁密码
+      github-corner:
+        display: #Github角
+      header:
+        display: #头部
+        title:
+          display: #标题
+          text: #标题内容
+      footer:
+        display: #底部
 ```
-
-然后调用`load`方法传入文件地址就会回调`jar`中匹配到的类，如果没有匹配到则不会触发回调
-
-```java
-//传入文件路径
-concept.load(filePath);
-```
-
-当然如果存在多个符合条件的`Class`可以直接指定集合类型
-
-```java
-public class ConceptPluginSample {
-
-    /**
-     * 插件提取配置
-     */
-    private final JarPluginConcept concept = new JarPluginConcept.Builder()
-            //添加类提取器
-            .addExtractor(new ClassExtractor<List<Class<? extends CustomPlugin>>>() {
-
-                @Override
-                public void onExtract(List<Class<? extends CustomPlugin>> plugin) {
-                    //回调
-                }
-            })
-            .build();
-}
-```
-
-### [支持的提取器类型在这里](#插件提取器)
-
-# 插件动态匹配
-
-动态匹配可以支持任意类型与数量的插件匹配
-
-```java
-public class ConceptPluginSample {
-
-    /**
-     * 插件提取配置
-     */
-    private final JarPluginConcept concept = new JarPluginConcept.Builder()
-            //将插件提取到...
-            .extractTo(this)
-            .build();
-
-    @OnPluginExtract
-    public void onPluginExtract(Class<? extends CustomPlugin> pluginClass, Properties properties) {
-        //任意一个参数匹配上都会触发回调
-    }
-
-    /**
-     * 加载一个 jar 插件
-     *
-     * @param filePath jar 文件路径
-     */
-    public void load(String filePath) {
-        concept.load(filePath);
-    }
-}
-```
-
-当我们既要获得某些指定的类又想要同时获得配置文件（假设包里定义了一个`properties`文件）
-
-可以直接定义一个方法，设置参数为我们需要提取的类和配置文件，再在方法上标注`@OnPluginExtract`
-
-然后使用`extractTo`将定义了上述方法的对象传入就行了
 
 ### 注解支持
 
