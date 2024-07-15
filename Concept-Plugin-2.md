@@ -38,7 +38,7 @@ implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:${version
 
 `webmvc`和`webflux`在使用上无任何区别
 
-### 1. 在启动类上添加注解`@EnablePluginConcept`启用功能
+### 1. 在启动类上添加注解 @EnablePluginConcept 启用功能
 
 ```java
 @EnablePluginConcept
