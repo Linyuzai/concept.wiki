@@ -168,6 +168,8 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 
 #### 方法回调（方式二）
 
+> 在方法上标记 @OnPluginExtract
+>
 > 定义需要提取的插件内容作为参数
 >
 > 需要能被 Spring 扫描到
