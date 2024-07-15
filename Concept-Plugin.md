@@ -14,6 +14,8 @@
 
 所以具体实现了`jar`文件作为插件
 
+# [2.x.x 版本请看该文档](./Concept-Plugin-2)
+
 # 示例说明
 
 假设有一个`jar`包，我们想要提取其中`CustomPlugin.class`这个类或者子类
