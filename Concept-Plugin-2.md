@@ -6,19 +6,19 @@
 
 目前已实现基础的内容读取以及加载外部`Class`
 
+# 最新版本
+
+![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
+
 # 2.x.x 新特性
 
 注意事项：2.x.x版本与1.x.x版本不兼容
 
 1. 集成`Spring`并提供`Spring`相关能力
 
-2. 支持插件嵌套（jar中嵌套作为依赖的jar）和插件打包（多个jar作为通用依赖打包成zip，打包后被视为一个插件）
+2. 支持插件嵌套和压缩包
 
 3. 提供可视化操作页面
-
-# 最新版本
-
-![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
 
 # 集成
 
@@ -492,6 +492,8 @@ entry.setMethod(ZipEntry.STORED);
 |`PluginExtractedEvent`|插件提取事件|
 |`PluginAutoLoadEvent`|插件自动加载（监听文件新增）|
 |`PluginAutoUnloadEvent`|插件自动卸载事件（监听文件删除）|
+
+可使用`PluginEventListener`或`@EventListener`监听
 
 # 注意事项
 
