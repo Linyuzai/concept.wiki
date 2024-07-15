@@ -18,7 +18,7 @@
 
 # 最新版本
 
-未发布
+![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
 
 # 集成
 
@@ -191,6 +191,10 @@ public class SampleDynamicExtractor {
 
 加载`jar`或`zip`，支持`jar in jar`或多个`jar`打包成`zip`（视为一个插件）
 
+通过 `/concept-plugin/management.html` 管理页面上传加载插件
+
+<img width="1233" alt="plugin" src="https://github.com/user-attachments/assets/9d5d22b6-a436-4b60-a49f-03e410f7e341">
+
 # 配置属性
 
 ```yaml
@@ -205,6 +209,7 @@ concept:
     jar:
       mode: #加载模式
     management:
+      enabled: #管理页面
       authorization:
         password: #管理页面解锁密码
       github-corner:
@@ -460,21 +465,12 @@ ZipEntry entry = ...;
 entry.setMethod(ZipEntry.STORED);
 ```
 
-# 插件生命周期
-
-
-
 # 插件事件
-
-在插件加载的过程中会发布一系列的事件`PluginEvent`
-
-通过`JarPluginConcept.Builder#addEventListener`添加监听
 
 |事件|说明|
 |-|-|
 |`PluginCreatedEvent`|插件创建事件|
 |`PluginPreparedEvent`|插件准备事件|
-|`PluginReleasedEvent`|插件资源释放事件|
 |`PluginLoadedEvent`|插件加载事件|
 |`PluginUnloadedEvent`|插件卸载事件|
 |`PluginResolvedEvent`|插件解析事件|
@@ -484,8 +480,21 @@ entry.setMethod(ZipEntry.STORED);
 |`PluginFormattedEvent`|插件格式化事件|
 |`PluginExtractedEvent`|插件提取事件|
 |`PluginAutoLoadEvent`|插件自动加载（监听文件新增）|
-|`PluginAutoReloadEvent`|插件自动重新加载事件（监听文件修改）|
 |`PluginAutoUnloadEvent`|插件自动卸载事件（监听文件删除）|
+
+# 注意事项
+
+1. 管理页面默认密码为空，可直接解锁
+
+2. 可在 `resources/concept/plugin` 目录下添加 `concept-plugin.js` 自定义 `init`，`encodePassword(pwd)` 方法
+
+3. 暂时不支持 `Spring Boot Jar` 结构的包
+
+# TODO
+
+1. 解析链分析功能
+
+2. 微服务管理
 
 # 版本
 
