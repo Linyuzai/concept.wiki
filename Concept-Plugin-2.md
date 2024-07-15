@@ -495,11 +495,18 @@ entry.setMethod(ZipEntry.STORED);
 
 可使用`PluginEventListener`或`@EventListener`监听
 
+# 管理页面解锁
+
+除了可以配置密码也可以实现自定义`PluginManagementAuthorizer`解锁逻辑
+
 # 注意事项
 
 1. 管理页面默认密码为空，可直接解锁
 
-2. 可在 `resources/concept/plugin` 目录下添加 `concept-plugin.js` 自定义 `init`，`encodePassword(pwd)` 方法
+2. 扩展管理页面
+    1. 可在 `resources/concept/plugin` 目录下添加 `concept-plugin.js` 自定义 `init`，`encodePassword(pwd)` 方法
+
+    2. `init` 中可以配置 `axios` 设置 `token` 等
 
 3. 暂时不支持 `Spring Boot Jar` 结构的包
 
