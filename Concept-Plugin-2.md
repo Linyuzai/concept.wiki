@@ -36,6 +36,8 @@ implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:${version
 
 # 使用
 
+`webmvc`和`webflux`在使用上无任何区别
+
 ### 1. 在启动类上添加注解`@EnablePluginConcept`启用功能
 
 ```java
@@ -221,6 +223,13 @@ concept:
           text: #标题内容
       footer:
         display: #底部
+
+# webmvc 可能需要设置文件大小
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 ```
 
 # 过滤器
