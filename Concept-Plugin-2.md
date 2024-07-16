@@ -199,6 +199,8 @@ public class SampleDynamicExtractor {
 
 <img width="1233" alt="plugin" src="https://github.com/user-attachments/assets/9d5d22b6-a436-4b60-a49f-03e410f7e341">
 
+需要开放`/concept-plugin/**`路径，或者[扩展管理页面](#扩展管理页面)
+
 # 配置属性
 
 ```yaml
@@ -436,7 +438,7 @@ public class SpringPlugin implements CustomPlugin, ApplicationContextAware {
 
 # Jar插件加载模式
 
-可配置默认模式
+可在`application.yml`中配置默认模式
 
 ```yaml
 concept:
@@ -497,18 +499,28 @@ entry.setMethod(ZipEntry.STORED);
 
 # 管理页面解锁
 
-除了可以配置密码也可以实现自定义`PluginManagementAuthorizer`解锁逻辑
+除了可以配置密码`concept.plugin.management.authorization.password`也可以实现自定义`PluginManagementAuthorizer`解锁逻辑
+
+# 扩展管理页面
+
+1. 可在 `resources/concept/plugin` 目录下添加 `concept-plugin.js` 自定义 `init`，`encodePassword(pwd)` 方法
+
+2. `init` 中可以配置 `axios` 设置 `token` 等
+
+```js
+function init() {
+    axios.interceptors.request.use(config => {
+        config.headers['Authorization'] = localStorage.getItem("token");
+        return config;
+    });
+}
+```
 
 # 注意事项
 
 1. 管理页面默认密码为空，可直接解锁
 
-2. 扩展管理页面
-    1. 可在 `resources/concept/plugin` 目录下添加 `concept-plugin.js` 自定义 `init`，`encodePassword(pwd)` 方法
-
-    2. `init` 中可以配置 `axios` 设置 `token` 等
-
-3. 暂时不支持 `Spring Boot Jar` 结构的包
+2. 暂时不支持 `Spring Boot Jar` 结构的包
 
 # TODO
 
