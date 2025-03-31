@@ -554,3 +554,7 @@ function init() {
 ##### 2.1.3
 
 - 修复添加分组问题
+
+##### 2.1.4
+
+- 插件内部可通过getResourceAsStream获取数据
