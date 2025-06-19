@@ -558,3 +558,9 @@ function init() {
 ##### 2.1.4
 
 - 插件内部可通过getResourceAsStream获取数据
+
+##### 2.1.5
+
+- 可视化管理平台卸载问题修复
+
+- Webflux可视化管理平台接口问题修复
