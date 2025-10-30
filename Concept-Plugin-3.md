@@ -20,6 +20,8 @@
 
 4. 架构优化及bug修复
 
+5. 移除`FILE`加载模式
+
 # 集成
 
 ```gradle
@@ -301,7 +303,26 @@ spring:
 
 # 存储
 
+```yaml
+concept:
+  plugin:
+    storage:
+      type: #存储类型，内存，本地，远程，默认内存
+      location: #本地位置或远程bucket
+      filter-suffixes: #过滤后缀，用逗号分隔，如.zip,.jar
 
+```
+
+### type
+
+- 内存 MEMORY
+- 本地 LOCAL
+- 远程 MINIO，AWS_V1，AWS_V2
+
+### location
+
+- 本地 插件存储目录
+- 远程 对象存储bucket
 
 # 过滤器
 
@@ -407,6 +428,96 @@ public class SampleDynamicExtractor {
 
 `@PluginEntry`标记在方法上将过滤方法中的所有参数
 
+# 插件拦截器
+
+注入`Spring`即可生效
+
+拦截插件元数据和创建
+
+回调顺序：beforeCreatePlugin => beforeCreateMetadata => afterCreateMetadata => afterCreatePlugin
+
+```java
+public interface PluginInterceptor {
+
+    /**
+     * 插件创建前回调
+     *
+     * @param definition 插件定义
+     * @param context    插件上下文
+     */
+    default void beforeCreatePlugin(PluginDefinition definition, PluginContext context) {
+
+    }
+
+    /**
+     * 插件元数据创建前回调
+     *
+     * @param definition 插件定义
+     * @param context    插件上下文
+     */
+    default void beforeCreateMetadata(PluginDefinition definition, PluginContext context) {
+
+    }
+
+    /**
+     * 插件元数据创建后回调
+     *
+     * @param metadata   插件元数据
+     * @param definition 插件定义
+     * @param context    插件上下文
+     */
+    default void afterCreateMetadata(PluginMetadata metadata, PluginDefinition definition, PluginContext context) {
+
+    }
+
+    /**
+     * 插件创建后回调
+     *
+     * @param plugin     插件
+     * @param definition 插件定义
+     * @param context    插件上下文
+     */
+    default void afterCreatePlugin(Plugin plugin, PluginDefinition definition, PluginContext context) {
+
+    }
+}
+
+```
+
+# 插件监听器
+
+注入`Spring`即可生效
+
+监听插件加载和卸载（注意此处加载仅为插件树加载，不包括插件提取）
+
+```java
+/**
+ * 插件监听器
+ */
+public interface PluginListener {
+
+    /**
+     * 插件加载
+     *
+     * @param plugin  插件
+     * @param context 插件上下文
+     */
+    default void onLoad(Plugin plugin, PluginContext context) {
+
+    }
+
+    /**
+     * 插件卸载
+     *
+     * @param plugin 插件
+     */
+    default void onUnload(Plugin plugin) {
+
+    }
+}
+
+```
+
 # 插件配置
 
 可在插件包的根目录添加`plugin.properties`作为插件的配置文件
@@ -417,7 +528,6 @@ public class SampleDynamicExtractor {
 concept.plugin.name= #名称
 concept.plugin.handler.enabled= #是否解析提取插件
 concept.plugin.dependency.names= #依赖的插件
-concept.plugin.jar.mode= #加载模式
 #也可添加自定义配置
 custom.app=${spring.application.name} #支持Spring占位符
 custom.value=custom
@@ -465,26 +575,57 @@ public static class CustomData {
 }
 ```
 
+# 插件内读取
+
+通过类加载器读取
+
+```java
+InputStream is = getClass().getClassLoader().getResourceAsStream("text.txt")
+```
+
 # Spring依赖注入
 
 插件包中的类可使用Spring相关依赖，当直接提取实例对象时会自动注入
 
 ```java
-public class SpringPlugin implements CustomPlugin, ApplicationContextAware {
-
-    @Value("${spring.application.name}")
-    private String applicationName;
+@Component
+public class ExtractBeanApiImpl implements ExtractBeanApi, InitializingBean, DisposableBean, EnvironmentAware {
 
     @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
-
     private ApplicationContext applicationContext;
 
     @Override
-    public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-        this.applicationContext = applicationContext;
+    public void exec() {
+        
     }
+
+    @PostConstruct
+    public void initByPostConstruct() {
+        System.out.println("initByPostConstruct");
+    }
+
+    @PreDestroy
+    public void destroyByPreDestroy() {
+        System.out.println("destroyByPreDestroy");
+    }
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        System.out.println("initByInitializingBean");
+    }
+
+    @Override
+    public void destroy() throws Exception {
+        System.out.println("destroyByDisposableBean");
+    }
+
+    @Override
+    public void setEnvironment(Environment environment) {
+        System.out.println("EnvironmentAware: " + environment);
+    }
+
 }
+
 ```
 
 # 插件依赖
@@ -503,64 +644,26 @@ public class SpringPlugin implements CustomPlugin, ApplicationContextAware {
 
 需要注意插件的加载顺序，插件加载会校验依赖的插件是否存在
 
-# Jar插件加载模式
-
-可在`application.yml`中配置默认模式
-
-```yaml
-concept:
-  plugin:
-    jar:
-      mode: #加载模式
-```
-
-也可在插件`plugin.properties`中单独配置
-
-```properties
-concept.plugin.jar.mode= #加载模式
-```
-
-|模式|兼容性|内存占用|
-|-|-|-|
-|STREAM|（相对）高|（相对）高|
-|FILE|（相对）低|（相对）低|
-
-`STREAM`支持所有`jar`和`zip`，但是会将所有数据读入内存并使用软引用缓存
-
-`FILE`在解析嵌套`jar`和`zip`时只支持`Store`方式的`Entry`，通过随机文件访问读取数据（如 Spring Boot Jar）
-
-压缩时设置`Store`方式
-
-```gradle
-jar {
-    entryCompression = ZipEntryCompression.STORED
-}
-```
-
-```java
-ZipOutputStream zos = ...;
-zos.setMethod(ZipEntry.STORED);
-//或
-ZipEntry entry = ...;
-entry.setMethod(ZipEntry.STORED);
-```
-
 # 插件事件
 
 |事件|说明|
 |-|-|
 |`PluginCreatedEvent`|插件创建事件|
-|`PluginPreparedEvent`|插件准备事件|
+|`PluginCreateErrorEvent`|插件创建异常事件|
 |`PluginLoadedEvent`|插件加载事件|
+|`PluginLoadErrorEvent`|插件加载异常事件|
 |`PluginUnloadedEvent`|插件卸载事件|
+|`PluginUnloadErrorEvent`|插件卸载异常事件|
 |`PluginResolvedEvent`|插件解析事件|
 |`PluginFilteredEvent`|插件过滤事件|
 |`PluginMatchedEvent`|插件匹配事件|
 |`PluginConvertedEvent`|插件转换事件|
 |`PluginFormattedEvent`|插件格式化事件|
 |`PluginExtractedEvent`|插件提取事件|
-|`PluginAutoLoadEvent`|插件自动加载（监听文件新增）|
-|`PluginAutoUnloadEvent`|插件自动卸载事件（监听文件删除）|
+|`PluginAutoLoadEvent`|插件自动加载事件|
+|`PluginAutoLoadErrorEvent`|插件自动加载异常事件|
+|`PluginAutoUnloadEvent`|插件自动卸载事件|
+|`PluginAutoUnloadErrorEvent`|插件自动卸载异常事件|
 |`PluginConceptInitializedEvent`|Concept初始化事件|
 |`PluginConceptDestroyedEvent`|Concept销毁事件|
 
@@ -591,42 +694,6 @@ function init() {
 
 2. 暂时不支持 `Spring Boot Jar` 结构的包
 
-# TODO
-
-1. 解析链分析功能
-
-2. 微服务管理
-
 # 版本
 
 ### 列表
-
-##### 2.1.0
-
-- 修复不使用注解方式时项目启动不会自动加载插件的问题
-
-- 使用定时扫描代替WatchService实现插件自动加载
-
-##### 2.1.1
-
-- 修复管理页面无法添加分组的问题
-
-##### 2.1.2
-
-- 修复null分组问题
-
-- 修复下载问题
-
-##### 2.1.3
-
-- 修复添加分组问题
-
-##### 2.1.4
-
-- 插件内部可通过getResourceAsStream获取数据
-
-##### 2.1.5
-
-- 可视化管理平台卸载问题修复
-
-- Webflux可视化管理平台接口问题修复
