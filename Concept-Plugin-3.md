@@ -1,24 +1,24 @@
 # 概述
 
+轻量级插件化解决方案
+
 提供可插拔的插件能力
-
-通过监听指定目录中文件的变化触发插件文件加载卸载流程
-
-目前已实现基础的内容读取以及加载外部`Class`
 
 # 最新版本
 
 ![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
 
-# 2.x.x 新特性
+# 3.x.x 新特性
 
-注意事项：2.x.x版本与1.x.x版本不兼容
+注意事项：3.x.x版本与1.x.x和2.x.x版本不兼容（`PluginExtractor`和`@OnPluginExtract`可直接升级，自定义组件可能存在不兼容）
 
-1. 集成`Spring`并提供`Spring`相关能力
+1. 支持集群环境，支持对象存储加载插件
 
-2. 支持插件嵌套和压缩包
+2. 支持动态`Spring`接口，支持解析`yaml`文件
 
-3. 提供可视化操作页面
+3. 提供更简单的集成方式
+
+4. 架构优化及bug修复
 
 # 集成
 
@@ -51,9 +51,53 @@ public class PluginApplication {
 }
 ```
 
-### 2. 配置提取器或使用方法回调（两种方式选择一种即可，示例如下）
+### 2. 配置插件提取（按需选择，示例如下）
 
-#### 提取器（方式一）
+#### PluginObservable（方式一）
+
+```java
+@Configuration
+public class AIConfig {
+
+    @Bean
+    public PluginObservable<String, AI> aiPluginObservable() {
+        return new GenericPluginObservable<String, AI>() {
+            @Override
+            public String grouping(AI plugin, PluginContext context) {
+                return plugin.getName();
+            }
+        };
+    }
+}
+```
+
+```java
+@RestController
+@RequestMapping("/ai")
+public class AIController {
+
+    @Autowired
+    private PluginObservable<String, AI> aiPluginObservable;
+
+    @RequestMapping("/{name}")
+    public void ai(@PathVariable("name") String name) {
+        AI ai = aiPluginObservable.get(name);
+        if (ai == null) {
+            System.out.println("AI not found: " + name);
+        } else {
+            ai.ai();
+        }
+    }
+}
+```
+
+注入`PluginObservable`并通过范型定义`key`和插件类
+
+在需要使用插件的地方注入`PluginObservable`即可使用
+
+`PluginObservable`将会自动感知插件加载和卸载
+
+#### 实现提取器（方式二）
 
 - 类提取器
 
@@ -166,7 +210,7 @@ public class SampleContentExtractor extends ContentExtractor<List<String>> {
 }
 ```
 
-#### 方法回调（方式二）
+#### 方法回调（方式三）
 
 > 在方法上标记 @OnPluginExtract
 >
@@ -191,6 +235,18 @@ public class SampleDynamicExtractor {
 }
 ```
 
+#### Spring接口（方式四）
+
+配置文件启用扩展功能
+
+```yml
+concept:
+  plugin:
+    extension:
+      request-mapping:
+        enabled: true
+```
+
 ### 3. 加载插件
 
 加载`jar`或`zip`，支持`jar in jar`或多个`jar`打包成`zip`（视为一个插件）
@@ -201,24 +257,30 @@ public class SampleDynamicExtractor {
 
 需要开放`/concept-plugin/**`路径，或者[扩展管理页面](#扩展管理页面)
 
-# 配置属性
+# 所有配置（按需配置）
 
 ```yaml
 concept:
   plugin:
     metadata:
-      standard-type: #标准配置类型
+      standard-type: #标准元数据类型，用于自定义标准元数据
+    validation:
+      max-nested-depth: #最大嵌套深度，默认不限制
+      max-read-size: #最大读取大小，默认不限制
+    storage:
+      type: #存储类型，内存，本地，远程，默认内存
+      location: 本地位置或远程bucket
+      filter-suffixes: 过滤后缀，用逗号分隔，如.zip,.jar
     autoload:
-      enabled: #自动加载
-      period: #自动加载扫描间隔
-      location:
-        base-path: #自动加载目录
-    jar:
-      mode: #加载模式
+      enabled: #是否启用自动加载，默认true
+      period: #自动加载扫描间隔，默认5000ms
+    logger:
+      standard:
+        enabled: #是否启用标准日志，默认true
     management:
-      enabled: #管理页面
+      enabled: #是否启用管理页面，默认true
       authorization:
-        password: #管理页面解锁密码
+        password: #管理页面解锁密码，默认空
       github-corner:
         display: #Github角
       header:
@@ -236,6 +298,10 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 ```
+
+# 存储
+
+
 
 # 过滤器
 
