@@ -8,10 +8,6 @@
 
 # [3.x.x 版本请看该文档](./Concept-Plugin-3)
 
-# 最新版本
-
-![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
-
 # 2.x.x 新特性
 
 注意事项：2.x.x版本与1.x.x版本不兼容
@@ -25,14 +21,14 @@
 # 集成
 
 ```gradle
-implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:${version}'
+implementation 'com.github.linyuzai:concept-plugin-spring-boot-starter:2.1.5'
 ```
 
 ```xml
 <dependency>
   <groupId>com.github.linyuzai</groupId>
   <artifactId>concept-plugin-spring-boot-starter</artifactId>
-  <version>${version}</version>
+  <version>2.1.5</version>
 </dependency>
 ```
 
