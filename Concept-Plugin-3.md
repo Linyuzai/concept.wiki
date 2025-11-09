@@ -22,6 +22,8 @@
 
 5. 移除`FILE`加载模式
 
+[示例项目](https://github.com/Linyuzai/concept-plugin-sample)
+
 # 集成
 
 ```gradle
