@@ -6,6 +6,8 @@
 
 目前已实现基础的内容读取以及加载外部`Class`
 
+# [3.x.x 版本请看该文档](./Concept-Plugin-3)
+
 # 最新版本
 
 ![Maven Central](https://img.shields.io/maven-central/v/com.github.linyuzai/concept-plugin-spring-boot-starter)
