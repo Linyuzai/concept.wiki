@@ -696,7 +696,7 @@ function init() {
 
 1. 管理页面默认密码为空，可直接解锁
 
-2. 暂时不支持 `Spring Boot Jar` 结构的包
+2. 暂时不支持 `Spring Boot Jar` 结构的包，如果依赖了`Spring`，不要用`Spring`的方式打包，用普通`jar`命令打包就行（打包出来可以解压确认里面的结构）
 
 # 版本
 
